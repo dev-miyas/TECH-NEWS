@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router'
 import { Feather } from '@expo/vector-icons'
 import useTheme from '../../store/useTheme'
 import { FONTS } from '../../utils/fonts'
+import { getItem } from '../../utils/storage';
 import { useFonts } from 'expo-font'
 import {
   SchibstedGrotesk_700Bold,
@@ -12,10 +13,20 @@ import {
   Newsreader_400Regular,
   Newsreader_400Regular_Italic,
 } from '@expo-google-fonts/newsreader'
-
+import { useEffect } from 'react'
 export default function TabsLayout() {
-  const { colors } = useTheme()
-
+  const { colors,setTheme } = useTheme()
+useEffect(()=>{
+  const LoadTheme=async()=>{
+    const storedTheme=await getItem('themeMode');
+    if(storedTheme){
+      setTheme(storedTheme)
+    }else{
+     return null; 
+    }
+  }
+  LoadTheme();
+},[])
   const [fontsLoaded] = useFonts({
     SchibstedGrotesk_700Bold,
     SchibstedGrotesk_800ExtraBold,

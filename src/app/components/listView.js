@@ -26,12 +26,12 @@ export default function ListView({
   const { colors, spacing, fSize } = useTheme();
   const {addBookmark,removeBookmark}=useBookmarkStore()
   const styles = makeStyles(colors);
-useEffect(() => {
+    useEffect(() => {
     const checkBookmark = async () => {
-      const bookmarks = await getItem("bookmarks");
+    const bookmarks = await getItem("bookmarks");
       if(bookmarks) {
-        const parsedBookmarks = JSON.parse(bookmarks);
-        const isBookmarked = parsedBookmarks.some(
+      const parsedBookmarks = JSON.parse(bookmarks);
+      const isBookmarked = parsedBookmarks.some(
           (articleTitle) => { const result = articleTitle === title;
             return result;
           } 
