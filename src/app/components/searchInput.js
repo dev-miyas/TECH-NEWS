@@ -2,7 +2,7 @@ import { View, Text, TextInput, StyleSheet ,Alert} from "react-native";
 import Icon from "./icon";
 import useTheme from "../../store/useTheme";
 import { FONTS } from "../../utils/fonts";
-export default function searchInput({ value, onChangeText }) {
+export default function SearchInput({ value, onChangeText,placeHolder }) {
   const { colors, fsize, spacing } = useTheme();
   const styles = createStyles(colors, fsize, spacing);
   function handleSearch() {
@@ -12,7 +12,7 @@ export default function searchInput({ value, onChangeText }) {
     <View style={styles.container}>
       <Icon name="search-outline" action={handleSearch} />
       <TextInput
-        placeholder="Search stories,authors,tags"
+        placeholder={placeHolder}
         style={styles.input}
         value={value}
         onChangeText={onChangeText}

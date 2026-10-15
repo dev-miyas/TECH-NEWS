@@ -75,8 +75,9 @@ export default function Home() {
             <SearchInput
               value={searchValue}
               onChangeText={setSearchValue}
+              placeHolder={"Search stories,authors,tags"}
             />
-            <Chips />
+            <Chips/>
             <Card title={"Top Stories"} />
             <ListHeaderComponent />
 

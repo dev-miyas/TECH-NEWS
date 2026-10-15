@@ -1,10 +1,8 @@
 import { View, Text, StyleSheet } from "react-native";
 import useTheme from "../../store/useTheme";
 import { FONTS } from "../../utils/fonts";
-
 export default function Tag({ tagLabel, style, textStyle }) {
   const { colors, spacing, fSize } = useTheme();
-
   return (
     <View
       style={[
@@ -30,7 +28,6 @@ export default function Tag({ tagLabel, style, textStyle }) {
     </View>
   );
 }
-
 const styles = StyleSheet.create({
   container: {
     alignSelf: "flex-start",

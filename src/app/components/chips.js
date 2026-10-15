@@ -5,7 +5,7 @@ import { useState } from 'react';
 
 export default function Chips() {
   const { colors, fSize, spacing } = useTheme();
-  const [selectedCategory, setSelectedCategory] = useState(CATEGORIES[0]);
+  const [selectedCategory, setSelectedCategory] = useState(CATEGORIES[0].title);
   
   return (
   <ScrollView 
@@ -14,10 +14,10 @@ export default function Chips() {
   style={{marginBottom:spacing.m,marginTop:spacing.m ,flexGrow:0}}
   >
     {CATEGORIES.map((cat) => (
-      <Pressable key={cat}
+      <Pressable key={cat.id}
       style={{
       
-        backgroundColor: selectedCategory === cat ? colors.ink : colors.surface,
+        backgroundColor: selectedCategory === cat.title ? colors.ink : colors.surface,
         paddingHorizontal: spacing.l,
         paddingVertical: spacing.s,
         marginRight: spacing.s,
@@ -28,9 +28,9 @@ export default function Chips() {
         borderColor: colors.ruleStrong, 
 
       }}
-      onPress={() => setSelectedCategory(cat)}
+      onPress={() => setSelectedCategory(cat.title)}
       >
-        <Text style={{color: selectedCategory === cat ? colors.surface : colors.ink}}>{cat}</Text>
+        <Text style={{color: selectedCategory === cat.title ? colors.surface : colors.ink}}>{cat.title}</Text>
       </Pressable>
     ))}
   </ScrollView>
