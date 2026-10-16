@@ -1,3 +1,4 @@
+
 import {
   View,
   Text,
@@ -6,106 +7,112 @@ import {
   Alert,
   StyleSheet,
 } from "react-native";
-import { useState,useEffect } from "react";
 import { Ionicons } from "@expo/vector-icons";
 import Tag from "./tag";
 import Caption from "./caption";
 import useTheme from "../../store/useTheme";
 import { FONTS } from "../../utils/fonts";
 import useBookmarkStore from "../../store/useBookmarStore";
-import { getItem } from "../../utils/storage";
-export default function ListView({
-  imageUrl,
-  tagLabel,
-  title,
-  author,
-  readTime,
-  postedTime,
-}) {
-  const [isBookmarked,setIsBookmarked]=useState(false);
-  const { colors, spacing, fSize } = useTheme();
-  const {addBookmark,removeBookmark}=useBookmarkStore()
+
+export default function ListView({ item }) {
+  const { colors } = useTheme();
+
+  const addBookmark = useBookmarkStore(
+    (state) => state.addBookmark
+  );
+
+  const removeBookmark = useBookmarkStore(
+    (state) => state.removeBookmark
+  );
+
+  const checkIsBookmarked = useBookmarkStore(
+    (state) => state.isBookmarked
+  );
+
+  const articleId = item.id ?? item._id ?? item.title;
+  const bookmarked = checkIsBookmarked(articleId);
+
   const styles = makeStyles(colors);
-    useEffect(() => {
-    const checkBookmark = async () => {
-    const bookmarks = await getItem("bookmarks");
-      if(bookmarks) {
-      const parsedBookmarks = JSON.parse(bookmarks);
-      const isBookmarked = parsedBookmarks.some(
-          (articleTitle) => { const result = articleTitle === title;
-            return result;
-          } 
-        );
 
-        setIsBookmarked(isBookmarked);
+  const handleBookmark = async () => {
+    try {
+      if (bookmarked) {
+        await removeBookmark(articleId);
+      } else {
+        await addBookmark(item);
       }
-      else {
-        setIsBookmarked(false);
-      }
-    };
-
-    checkBookmark();
-  }, [title]);
-  const handleBookmark = () => {
-    if (isBookmarked) {
-        removeBookmark(title);
-    } else {
-        addBookmark(title);
+    } catch (error) {
+      console.error("Bookmark update failed:", error);
+      Alert.alert(
+        "Error",
+        "Unable to update your bookmark. Please try again."
+      );
     }
-    setIsBookmarked(!isBookmarked);
-  }
+  };
+
+  const handleArticlePress = () => {
+    Alert.alert(
+      "Article pressed",
+      "Navigate to the article detail screen."
+    );
+  };
+
   return (
-     <>
-    <Pressable
-      style={styles.container}
-      onPress={() =>
-        Alert.alert("Card pressed!", "Navigate to detail screen.")
-      }
-    >
-      <View style={{ flex: 1, minWidth: 0, paddingRight: 16 }}>
-        <Tag
-          tagLabel={tagLabel}
-          style={styles.listTag}
-          textStyle={styles.listTagText}
-        />
-
-
-        <Text numberOfLines={3} style={styles.title}>
-          {title}
-        </Text>
-
-        <Caption
-  author={author}
-  postedTime={postedTime}
-  readTime={readTime}
-/>
-      </View>
-
-      <View style={styles.rightSide}>
-        <Image source={{ uri: imageUrl }} style={styles.image} />
-
-        <Pressable
-          style={styles.favorite}
-          hitSlop={8}
-          
-        >
-          <Ionicons name={isBookmarked ? "bookmark" : "bookmark-outline"} color={colors.faint} onPress={handleBookmark} />
-        </Pressable>
-     
-      </View>
-      
-    </Pressable>
     <>
-    <View
-  style={{
-    width: "100%",
-    height: 2,
-    borderWidth: 1,
-    borderColor: colors.rule,
-  }}
+      <View style={styles.container}>
+        {/* Article information */}
+        <Pressable
+          style={styles.articleContent}
+          onPress={handleArticlePress}
+        >
+          <Tag
+            tagLabel={item.tagLabel}
+            style={styles.listTag}
+            textStyle={styles.listTagText}
+          />
+
+          <Text numberOfLines={3} style={styles.title}>
+            {item.title}
+          </Text>
+
+          <Caption
+            author={item.author}
+            postedTime={item.postedTime}
+            readTime={item.readTime}
+          />
+        </Pressable>
+
+        {/* Article image and bookmark */}
+        <View style={styles.rightSide}>
+          <Image
+            source={{ uri: item.imageUrl }}
+            style={styles.image}
+          />
+
+          <Pressable
+            style={styles.favorite}
+            onPress={handleBookmark}
+            hitSlop={8}
+            accessibilityRole="button"
+            accessibilityLabel={
+              bookmarked
+                ? "Remove bookmark"
+                : "Add bookmark"
+            }
+            accessibilityState={{ selected: bookmarked }}
+          >
+         <Ionicons
+  name={bookmarked ? "bookmark" : "bookmark-outline"}
+  size={20}
+  color={colors.faint}
+
 />
+          </Pressable>
+        </View>
+      </View>
+
+      <View style={styles.separator} />
     </>
-   </>
   );
 }
 
@@ -116,8 +123,13 @@ const makeStyles = (colors) =>
       alignItems: "flex-start",
       width: "100%",
       paddingVertical: 24,
-      paddingLeft:10,
-     
+      paddingLeft: 10,
+    },
+
+    articleContent: {
+      flex: 1,
+      minWidth: 0,
+      paddingRight: 16,
     },
 
     listTag: {
@@ -149,8 +161,8 @@ const makeStyles = (colors) =>
 
     rightSide: {
       alignItems: "flex-end",
-      paddingRight:10,
-      marginTop:35
+      paddingRight: 10,
+      marginTop: 35,
     },
 
     image: {
@@ -159,7 +171,6 @@ const makeStyles = (colors) =>
       borderRadius: 2,
       backgroundColor: colors.surface2,
       resizeMode: "cover",
-      
     },
 
     favorite: {
@@ -169,5 +180,11 @@ const makeStyles = (colors) =>
       justifyContent: "flex-end",
       marginTop: 12,
       marginRight: -7,
+    },
+
+    separator: {
+      width: "100%",
+      height: 1,
+      backgroundColor: colors.rule,
     },
   });

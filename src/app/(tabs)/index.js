@@ -68,7 +68,7 @@ export default function Home() {
       </View>
       <FlatList
         data={Data}
-        keyExtractor={(item) => item.id}
+        keyExtractor={(item) => item.title}
 
         ListHeaderComponent={
           <>
@@ -86,15 +86,10 @@ export default function Home() {
         }
         renderItem={({ item }) => (
   <ListView
-    title={item.title}
-    postedTime={item.postedTime}
-    readTime={item.readTime}
-    tagLabel={item.tagLabel}
-    imageUrl={item.imageUrl}
+    item={item}
   />
 )}
       />
-
 
     </SafeAreaView>
   );

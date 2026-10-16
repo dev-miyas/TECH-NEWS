@@ -1,41 +1,68 @@
+
 import { create } from "zustand";
-import { setItem, getItem, removeItem } from "../utils/storage"
+import { setItem, getItem } from "../utils/storage";
+
+const getArticleId = (article) =>
+  article?.id ?? article?._id ?? article?.title;
 
 const useBookmarkStore = create((set, get) => ({
   bookmarks: [],
-  setBookmarks: (bookmarks) => set({bookmarks: bookmarks}),
+
   loadBookmarks: async () => {
-    const storedBookmarks = await getItem("bookmarks");
-    if (storedBookmarks) {
-      set({ bookmarks: JSON.parse(storedBookmarks) });
+    try {
+      const stored = await getItem("bookmarks");
+      const parsed = stored ? JSON.parse(stored) : [];
+
+      set({
+        bookmarks: Array.isArray(parsed) ? parsed : [],
+      });
+    } catch (error) {
+      console.error("Failed to load bookmarks:", error);
     }
   },
-  isBookmarked: (articleId) => {
-    return get().bookmarks.some((article) => article._id === articleId);
-  },
-  addBookmark: async (article) => {
-    const updatedBookmarks = [
-      ...get().bookmarks,
-      article,
-    ];
-    set({
-      bookmarks: updatedBookmarks,
-    });
 
-    await setItem("bookmarks", JSON.stringify(updatedBookmarks));
+  isBookmarked: (articleId) =>
+    get().bookmarks.some(
+      (article) =>
+        String(getArticleId(article)) === String(articleId)
+    ),
+
+  addBookmark: async (article) => {
+    const articleId = getArticleId(article);
+    const current = get().bookmarks;
+
+    if (current.some(
+      (saved) =>
+        String(getArticleId(saved)) === String(articleId)
+    )) return;
+
+    const updated = [...current, article];
+    set({ bookmarks: updated });
+
+    try {
+      await setItem("bookmarks", JSON.stringify(updated));
+    } catch (error) {
+      set({ bookmarks: current });
+      throw error;
+    }
   },
 
   removeBookmark: async (articleId) => {
-    const updatedBookmarks = get().bookmarks.filter(
-      (article) => article._id !== articleId
+    const current = get().bookmarks;
+
+    const updated = current.filter(
+      (article) =>
+        String(getArticleId(article)) !== String(articleId)
     );
 
-    set({
-      bookmarks: updatedBookmarks,
-    });
+    set({ bookmarks: updated });
 
-    await removeItem("bookmarks");
-    await setItem("bookmarks", JSON.stringify(updatedBookmarks));
+    try {
+      await setItem("bookmarks", JSON.stringify(updated));
+    } catch (error) {
+      set({ bookmarks: current });
+      throw error;
+    }
   },
 }));
 
