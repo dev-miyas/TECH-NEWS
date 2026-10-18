@@ -10,11 +10,14 @@ export const useTheme = create((set, get) => ({
   fSize: sfConstraints.fontSize,
   spacing: sfConstraints.spacing,
 
-  setTheme: (storedTheme) =>
-    set({
-      themeMode: storedTheme,
-      colors: themes[storedTheme],
-    }),
+ setTheme: async (selectedTheme) => {
+  await setItem('themeMode', selectedTheme);
+
+  set({
+    themeMode: selectedTheme,
+    colors: themes[selectedTheme],
+  });
+},
 
   toggleTheme: async () => {
     const currentTheme = get().themeMode;
