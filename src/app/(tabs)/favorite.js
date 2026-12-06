@@ -9,15 +9,10 @@ import { getItem } from "../../utils/storage";
 import useBookmarkStore from '../../store/useBookmarStore'
 export default function Favorite() {
   const { colors, fSize, spacing } = useTheme();
-  const { bookmarks, setBookmarks } = useBookmarkStore()
-  useEffect(() => {
-    const loadBookmarks = async () => {
-      const storedBookmarks = await getItem("bookmarks");
-      const parsedBookmarks = storedBookmarks ? JSON.parse(storedBookmarks) : []
-      setBookmarks(parsedBookmarks)
-    }
-    loadBookmarks()
-  }, [])
+const { bookmarks, loadBookmarks } = useBookmarkStore();
+useEffect(() => {
+  loadBookmarks();
+}, [loadBookmarks]);
 
   const styles = createStyles(colors, fSize, spacing);
   return (

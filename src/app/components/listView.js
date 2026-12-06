@@ -14,23 +14,27 @@ import useTheme from "../../store/useTheme";
 import { FONTS } from "../../utils/fonts";
 import useBookmarkStore from "../../store/useBookmarStore";
 
+
 export default function ListView({ item }) {
   const { colors } = useTheme();
 
-  const addBookmark = useBookmarkStore(
-    (state) => state.addBookmark
-  );
+const addBookmark = useBookmarkStore(
+  (state) => state.addBookmark
+);
 
-  const removeBookmark = useBookmarkStore(
-    (state) => state.removeBookmark
-  );
+const removeBookmark = useBookmarkStore(
+  (state) => state.removeBookmark
+);
 
-  const checkIsBookmarked = useBookmarkStore(
-    (state) => state.isBookmarked
-  );
+const articleId = item.id ?? item._id ?? item.title;
 
-  const articleId = item.id ?? item._id ?? item.title;
-  const bookmarked = checkIsBookmarked(articleId);
+const bookmarked = useBookmarkStore((state) =>
+  state.bookmarks.some(
+    (article) =>
+      String(article.id ?? article._id ?? article.title) ===
+      String(articleId)
+  )
+);
 
   const styles = makeStyles(colors);
 

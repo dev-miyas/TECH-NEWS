@@ -14,6 +14,15 @@ import {
   Newsreader_400Regular_Italic,
 } from '@expo-google-fonts/newsreader'
 import { useEffect } from 'react'
+
+import { ConvexProvider, ConvexReactClient } from "convex/react";
+console.log(
+  'Convex URL:',
+  process.env.EXPO_PUBLIC_CONVEX_URL
+);
+const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL);
+
+
 export default function TabsLayout() {
   const { colors,setTheme } = useTheme()
 useEffect(()=>{
@@ -39,6 +48,7 @@ useEffect(()=>{
     return null
   }
   return (
+      <ConvexProvider client={convex}>
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -99,5 +109,7 @@ useEffect(()=>{
         }}
       />
     </Tabs>
+    </ConvexProvider>
   )
+
 }

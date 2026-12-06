@@ -6,9 +6,13 @@ import Header from "../components/header";
 import { useTheme } from "../../store/useTheme";
 import SearchInput from "../components/searchInput";
 import CatagoryCard from "../components/catagoryCard";
-import { CATEGORIES } from "../../data/catagories";
+// import { CATEGORIES } from "../../data/catagories";
+import {api} from "../../../convex/_generated/api";
+import {useQuery} from "convex/react";
 
 export default function Catagories() {
+  const CATEGORIES=useQuery(api.catagories.getAllCategories);
+  // const cat = CATEGORIES?.slice(1)
   const { colors, fSize, spacing } = useTheme();
   const [searchCatagories, setSearchCatagories] = useState("");
 
@@ -28,7 +32,9 @@ export default function Catagories() {
         </View>
 
       <FlatList
-  data={CATEGORIES}
+  data={CATEGORIES?.filter((category) =>
+    category.title.toLowerCase().includes(searchCatagories.toLowerCase())
+  )}
   keyExtractor={(item) => item.id}
   renderItem={({ item }) => (
     <Pressable onPress={() => Alert.alert(`catagory card clicked ${item.title}` )}>

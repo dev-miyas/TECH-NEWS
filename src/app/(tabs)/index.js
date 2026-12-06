@@ -11,11 +11,18 @@ import { useState } from "react";
 import Card from "../components/card";
 import { FONTS } from "../../utils/fonts";
 import ListView from "../components/listView";
+import {useQuery} from "convex/react";
+import {api} from "../../../convex/_generated/api";
 export default function Home() {
   const { colors, fSize, spacing, toggleTheme, themeMode } = useTheme();
   const styles = createStyles(colors, fSize, spacing);
   const [searchValue, setSearchValue] = useState("");
   const Name = themeMode === 'light' ? 'moon-outline' : 'sunny-outline'
+  
+  const articles=useQuery(api.articles.getAllArticles);
+
+
+
 
   const ListHeaderComponent = () => (
     <View style={styles.listHeaderContainer}>
@@ -45,6 +52,13 @@ export default function Home() {
       "You pressed the notification button!"
     );
   }
+  if(!articles){
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text>Loading...</Text>
+      </SafeAreaView>
+    );
+  }
 
   return (
     <SafeAreaView style={styles.container}>
@@ -67,8 +81,8 @@ export default function Home() {
         </View>
       </View>
       <FlatList
-        data={Data}
-        keyExtractor={(item) => item.title}
+        data={articles}
+        keyExtractor={(item) => item._id}
 
         ListHeaderComponent={
           <>
