@@ -13,8 +13,7 @@ import Caption from "./caption";
 import useTheme from "../../store/useTheme";
 import { FONTS } from "../../utils/fonts";
 import useBookmarkStore from "../../store/useBookmarStore";
-
-
+import {router} from "expo-router"
 export default function ListView({ item }) {
   const { colors } = useTheme();
 
@@ -54,12 +53,27 @@ const bookmarked = useBookmarkStore((state) =>
     }
   };
 
-  const handleArticlePress = () => {
+ 
+const handleArticlePress = () => {
+  console.log("Selected article:", item);
+  console.log("Convex ID:", item?._id);
+
+  if (!item?._id) {
     Alert.alert(
-      "Article pressed",
-      "Navigate to the article detail screen."
+      "Missing article ID",
+      "This article does not have a valid Convex document ID."
     );
-  };
+    return;
+  }
+
+  router.push({
+    pathname: "/article/[id]",
+    params: {
+      id: item._id,
+    },
+  });
+};
+
 
   return (
     <>

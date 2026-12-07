@@ -18,3 +18,11 @@ export const createArticle = mutation({
     
     }
 })
+
+export const getArticleById = query({
+    args: { id: v.id("articles") },
+    handler: async (ctx, args) => {
+        const article = await ctx.db.get(args.id);
+        return article;
+    }
+});

@@ -4,51 +4,16 @@ import useTheme from '../../store/useTheme'
 import { FONTS } from '../../utils/fonts'
 import { getItem } from '../../utils/storage';
 import { useFonts } from 'expo-font'
-import {
-  SchibstedGrotesk_700Bold,
-  SchibstedGrotesk_800ExtraBold,
-  SchibstedGrotesk_500Medium,
-} from '@expo-google-fonts/schibsted-grotesk'
-import {
-  Newsreader_400Regular,
-  Newsreader_400Regular_Italic,
-} from '@expo-google-fonts/newsreader'
+
 import { useEffect } from 'react'
 
-import { ConvexProvider, ConvexReactClient } from "convex/react";
-console.log(
-  'Convex URL:',
-  process.env.EXPO_PUBLIC_CONVEX_URL
-);
-const convex = new ConvexReactClient(process.env.EXPO_PUBLIC_CONVEX_URL);
 
 
 export default function TabsLayout() {
   const { colors,setTheme } = useTheme()
-useEffect(()=>{
-  const LoadTheme=async()=>{
-    const storedTheme=await getItem('themeMode');
-    if(storedTheme){
-      setTheme(storedTheme)
-    }else{
-     return null; 
-    }
-  }
-  LoadTheme();
-},[])
-  const [fontsLoaded] = useFonts({
-    SchibstedGrotesk_700Bold,
-    SchibstedGrotesk_800ExtraBold,
-    SchibstedGrotesk_500Medium,
-    Newsreader_400Regular,
-    Newsreader_400Regular_Italic,
-  })
 
-  if (!fontsLoaded) {
-    return null
-  }
   return (
-      <ConvexProvider client={convex}>
+      
     <Tabs
       screenOptions={{
         headerShown: false,
@@ -109,7 +74,7 @@ useEffect(()=>{
         }}
       />
     </Tabs>
-    </ConvexProvider>
+    
   )
 
 }

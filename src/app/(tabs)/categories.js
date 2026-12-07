@@ -31,13 +31,20 @@ export default function Catagories() {
           />
         </View>
 
-      <FlatList
-  data={CATEGORIES?.filter((category) =>
-    category.title.toLowerCase().includes(searchCatagories.toLowerCase())
+    
+<FlatList
+  data={(CATEGORIES ?? []).filter((category) =>
+    category.title?.toLowerCase().includes(
+      searchCatagories.toLowerCase()
+    )
   )}
-  keyExtractor={(item) => item.id}
+  keyExtractor={(item) => item._id}
   renderItem={({ item }) => (
-    <Pressable onPress={() => Alert.alert(`catagory card clicked ${item.title}` )}>
+    <Pressable
+      onPress={() =>
+        Alert.alert(`Category card clicked ${item.title}`)
+      }
+    >
       <CatagoryCard category={item} />
     </Pressable>
   )}
@@ -48,6 +55,8 @@ export default function Catagories() {
     <View style={styles.separator} />
   )}
 />
+
+
         
       </View>
     </SafeAreaView>
